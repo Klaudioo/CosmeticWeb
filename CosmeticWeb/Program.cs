@@ -12,15 +12,40 @@ builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlSer
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services
-    .AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
-    .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+builder.Services.AddDefaultIdentity<IdentityUser>(options => {
+    
+    options.Password.RequireDigit = true;            
+    options.Password.RequireLowercase = true;       
+    options.Password.RequireUppercase = true;        
+    options.Password.RequireNonAlphanumeric = true;  
+    options.Password.RequiredLength = 8;
+
+
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromHours(24); 
+    options.Lockout.MaxFailedAccessAttempts = 3;                    
+    options.Lockout.AllowedForNewUsers = true;
+
+
+    options.User.RequireUniqueEmail = true;
+
+    options.SignIn.RequireConfirmedAccount = false;
+})
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders(); 
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddSession(options => {
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
 builder.Services.AddMemoryCache();
 builder.Services.AddSession();
+
+builder.Services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, CosmeticWeb.Services.EmailSender>(); 
 
 var app = builder.Build();
 
@@ -36,14 +61,27 @@ else
     app.UseHsts();
 }
 
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
 app.UseSession();
 
+
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "produktet_detaje",
+    pattern: "produkti/{id}",
+    defaults: new { controller = "Products", action = "Details" });
+
+
+app.MapControllerRoute(
+    name: "kontakti",
+    pattern: "na-kontaktoni",
+    defaults: new { controller = "Home", action = "ContactUs" });
 
 app.MapControllerRoute(
     name: "default",

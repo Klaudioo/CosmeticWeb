@@ -50,23 +50,22 @@ namespace CosmeticWeb.Controllers
         public async Task<IActionResult> Add(Guid id, int quantity)
         {
             var product = await _context.Products!.Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == id);
-
             var cart = HttpContext.Session.GetJson<List<CartItemViewModel>>("ShoppingCart") ?? new List<CartItemViewModel>();
+            var cartItem = cart.FirstOrDefault(x => x.ProductId == id);
 
-            var cartItem = cart.Where(x => x.ProductId.Equals(id)).FirstOrDefault();
+            
+            int amountToAdd = quantity > 0 ? quantity : 1;
 
             if (cartItem == null)
-                cart.Add(new CartItemViewModel(product!, quantity));
+            {
+                cart.Add(new CartItemViewModel(product!, amountToAdd));
+            }
             else
             {
-                if (quantity == 0)
-                    cartItem.Quantity += 1;
-                else
-                    cartItem.Quantity += quantity;
+                cartItem.Quantity += amountToAdd;
             }
 
             HttpContext.Session.SetJson("ShoppingCart", cart);
-
             return RedirectToAction("Index");
         }
 
@@ -147,43 +146,79 @@ namespace CosmeticWeb.Controllers
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
-        public IActionResult ProccedToCheckout(ProceedCheckOutViewModel checkOut)
+        public async Task<IActionResult> ProccedToCheckout(ProceedCheckOutViewModel checkOut)
         {
             if (ModelState.IsValid)
             {
                 var cart = HttpContext.Session.GetJson<List<CartItemViewModel>>("ShoppingCart");
+                if (cart == null || cart.Count == 0) return RedirectToAction("Index");
 
-                var order = new Order()
+                
+                using var transaction = await _context.Database.BeginTransactionAsync();
+
+                try
                 {
-                    CustomerName = checkOut.Name,
-                    CustomerPhone = checkOut.PhoneNumber,
-                    CustomerEmail = checkOut.Email,
-                    CustomerAddress = checkOut.Address,
-                    CreatedDate = DateTime.Now
-                };
-
-                _context.Orders!.Add(order);
-                _context.SaveChanges();
-
-                foreach (var stCart in cart!)
-                {
-                    OrderItem orderDetail = new OrderItem()
+                    
+                    foreach (var item in cart)
                     {
-                        OrderId = order.Id,
-                        ProductId = stCart.ProductId,
-                        Quantity = stCart.Quantity,
-                        Price = stCart.Price
+                        var product = await _context.Products!.FindAsync(item.ProductId);
+                        if (product == null || product.StockQuantity < item.Quantity)
+                        {
+                            ModelState.AddModelError("", $"Nuk ka stok të mjaftueshëm për: {product?.Name}");
+                            return View(checkOut);
+                        }
+                    }
+
+                    
+                    var order = new Order()
+                    {
+                        Id = Guid.NewGuid(),
+                        CustomerName = checkOut.Name,
+                        CustomerPhone = checkOut.PhoneNumber,
+                        CustomerEmail = checkOut.Email,
+                        CustomerAddress = checkOut.Address,
+                        CreatedDate = DateTime.Now,
+                        Status = "Paid"
                     };
 
-                    _context.OrderItems!.Add(orderDetail);
-                    _context.SaveChanges();
+                    _context.Orders!.Add(order);
+                  
+                    foreach (var stCart in cart)
+                    {
+                        var product = await _context.Products!.FindAsync(stCart.ProductId);
+
+                        
+                        product!.StockQuantity -= stCart.Quantity;
+                        _context.Update(product);
+
+                        
+                        OrderItem orderDetail = new OrderItem()
+                        {
+                            OrderId = order.Id,
+                            ProductId = stCart.ProductId,
+                            Quantity = stCart.Quantity,
+                            Price = stCart.Price
+                        };
+                        _context.OrderItems!.Add(orderDetail);
+                    }
+
+                    
+                    await _context.SaveChangesAsync();
+
+                    
+                    await transaction.CommitAsync();
+
+                    HttpContext.Session.Remove("ShoppingCart");
+                    return RedirectToAction("ThankYou");
                 }
-
-                HttpContext.Session.Remove("ShoppingCart");
-
-                return RedirectToAction("ThankYou");
+                catch (Exception ex)
+                {
+                   
+                    await transaction.RollbackAsync();
+                    ModelState.AddModelError("", "Ndodhi një gabim gjatë procesimit të porosisë. Ju lutem provoni përsëri.");
+                }
             }
-            return View();
+            return View(checkOut);
         }
 
         #endregion

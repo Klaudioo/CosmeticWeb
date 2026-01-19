@@ -86,29 +86,45 @@
 
             @foreach (var item in ViewBag.Products as List<Product>)
             {
-                <input type="text" hidden id="productId" value="@item.Id" />
                 <div class="swiper-slide slide">
                     <div class="image">
-                        <span class="discount">-25%</span>
-                        <img src="/CreatedProductsImages/@item.Image" alt="">
+                        @if (item.PreviousPrice > item.Price)
+                        {
+                            <span class="discount">-@Math.Round((1 - (item.Price / item.PreviousPrice)) * 100)%</span>
+                        }
+                        <img src="/CreatedProductsImages/@item.Image" alt="@item.Name">
                         <div class="icons">
                             <a class="fas fa-shopping-cart" asp-action="Add" asp-controller="ShoppingCart" asp-route-id="@item.Id"></a>
-                            <a class="fas fa-heart" id="" asp-action="Create" asp-controller="Wishlists" asp-route-productId="@item.Id"></a>
+                            <a class="fas fa-heart" asp-action="Create" asp-controller="Wishlists" asp-route-productId="@item.Id"></a>
                         </div>
                     </div>
                     <div class="content">
-                        <div class="stars">
-                            @for (var stars = 0; stars < item.Rating; stars++)
+                        <div class="stars" style="color: #f1c40f; margin-bottom: 5px;">
+                            @for (int i = 1; i <= 5; i++)
                             {
-                                <i class="fas fa-star"></i>
-                            }
-                            @if (item.Rating % 1 > 0)
-                            {
-                                <i class="fas fa-star-half-alt"></i>
+                                if (i <= Math.Floor((double)item.Rating))
+                                {
+                                    <i class="fas fa-star"></i>
+                                }
+                                else if (i == Math.Ceiling((double)item.Rating) && (double)item.Rating % 1 > 0)
+                                {
+                                    <i class="fas fa-star-half-alt"></i>
+                                }
+                                else
+                                {
+                                    <i class="far fa-star" style="color: #ccc;"></i>
+                                }
                             }
                         </div>
-                        <p>@item.Name</p>
-                        <div class="price">$@item.Price <span>$@item.PreviousPrice</span></div>
+                        <p style="font-size: 1.7rem; color: #130f40; padding: .5rem 0;">@item.Name</p>
+                        <div class="price" style="font-size: 2rem; color: #eb4d4b; font-weight: bold;">
+                            $@item.Price
+                            @if (item.PreviousPrice > 0 && item.PreviousPrice > item.Price)
+                            {
+                                <span style="font-size: 1.5rem; color: #666; text-decoration: line-through; font-weight: lighter; margin-left: .5rem;">$@item.PreviousPrice</span>
+                            }
+                        </div>
+                        <input type="hidden" value="@item.Id" />
                     </div>
                 </div>
             }

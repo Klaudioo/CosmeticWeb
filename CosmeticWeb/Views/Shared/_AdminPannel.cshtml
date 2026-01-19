@@ -1,5 +1,4 @@
 ﻿<!DOCTYPE html>
-
 <html>
 <head>
     <meta charset="UTF-8">
@@ -8,65 +7,111 @@
     <link rel="stylesheet" href="/css/AdminPannel.css">
     <link rel="stylesheet" href="/css/TableStyles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/swiper@7/swiper-bundle.min.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery-js/1.4.0/css/lightgallery.min.css">
     <title>@ViewBag.Title</title>
+    <style>
+        /* Reset total për të shmangur konfliktet */
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; /* Ndalon scroll-in e dyfishtë */
+        }
+
+        body {
+            display: flex; /* Sidebar dhe Container krah për krah */
+        }
+
+        ._side-menu {
+            width: 260px;
+            min-width: 260px;
+            background: #e91e63;
+            height: 100vh;
+            overflow-y: auto;
+            position: relative; /* Jo fixed */
+        }
+
+        ._container {
+            flex: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #f4f7f6;
+            overflow: hidden;
+        }
+
+        ._header {
+            height: 70px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        /* KJO KLASË ËSHTË ÇELËSI PËR SCROLL */
+        .main-body-content {
+            flex: 1;
+            overflow-y: scroll !important; /* Detyron shfaqjen e scroll-it */
+            padding: 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Rregullim për kartat e Dashboard */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+    </style>
 </head>
 <body>
     <div class="_side-menu">
         <div class="brand-name">
-            <a asp-action="Index" asp-controller="Admin" class="logo"> <img src="/Images/logo.png" /> </a>
+            <a asp-action="Index" asp-controller="Admin" class="logo"> <img src="/Images/logo.png" style="width:150px;" /> </a>
         </div>
         <ul>
-            <li><img src="/AdminPannelImages/teacher2.png" alt="">&nbsp;<a asp-action="Index" asp-controller="Orders"><span>ORDERS</span></a> </li>
-            <li><img src="/AdminPannelImages/school.png" alt="">&nbsp;<a asp-action="Index" asp-controller="OrderItems"><span>ORDER ITEMS</span></a> </li>
-            <li><img src="/AdminPannelImages/payment.png" alt="">&nbsp;<a asp-action="Index" asp-controller="Subscribtions"><span>SUBSCRIPTIONS</span></a> </li>
-            <li><img src="/AdminPannelImages/help-web-button.png" alt="">&nbsp;<a asp-action="Index" asp-controller="Testimonials"><span>TESTIMONIALS</span></a></li>
-            <li><a asp-action="Index" asp-controller="Blogs" class="fas fa-solid fa-blog"></a>&nbsp;<a asp-action="Index" asp-controller="Blogs"><span>BLOGS</span></a> </li>
-            <li><a asp-action="Index" asp-controller="ContactUs" class="fas fa-solid fa-address-book"></a>&nbsp;<a asp-action="Index" asp-controller="ContactUs"><span>CONTACTS</span></a> </li>
-            <hr style="color:white;border:1px solid #fff;outline:none;" />
-            <li><img src="/AdminPannelImages/settings.png" alt="">&nbsp; <a asp-action="Index" asp-controller="Products"><span>PRODUCTS</span></a> </li>
-            <li><img src="/AdminPannelImages/settings.png" alt="">&nbsp;<a asp-action="Index" asp-controller="Categories"><span>CATEGORIES</span></a> </li>
-            <li><img src="/AdminPannelImages/settings.png" alt="">&nbsp;<a asp-action="Index" asp-controller="HomeSliders"><span>HOME SLIDER</span></a> </li>
-            <li><img src="/AdminPannelImages/settings.png" alt="">&nbsp;<a asp-action="Index" asp-controller="CosmeticTeamMembers"><span>TEAM MEMBERS</span></a> </li>
-            <li><img src="/AdminPannelImages/settings.png" alt="">&nbsp;<a asp-action="Index" asp-controller="Galleries"><span>GALLERY</span></a> </li>
+            <li><img src="/AdminPannelImages/teacher2.png" width="20">&nbsp;<a asp-action="Index" asp-controller="Orders"><span>ORDERS</span></a> </li>
+            <li><img src="/AdminPannelImages/school.png" width="20">&nbsp;<a asp-action="Index" asp-controller="OrderItems"><span>ORDER ITEMS</span></a> </li>
+            <li><img src="/AdminPannelImages/payment.png" width="20">&nbsp;<a asp-action="Index" asp-controller="Subscribtions"><span>SUBSCRIPTIONS</span></a> </li>
+            <li><img src="/AdminPannelImages/help-web-button.png" width="20">&nbsp;<a asp-action="Index" asp-controller="Testimonials"><span>TESTIMONIALS</span></a></li>
+            <li><a asp-action="Index" asp-controller="Blogs" class="fas fa-solid fa-blog" style="color:white;"></a>&nbsp;<a asp-action="Index" asp-controller="Blogs"><span>BLOGS</span></a> </li>
+            <li><a asp-action="Index" asp-controller="ContactUs" class="fas fa-solid fa-address-book" style="color:white;"></a>&nbsp;<a asp-action="Index" asp-controller="ContactUs"><span>CONTACTS</span></a> </li>
+            <hr style="color:white;border:0.5px solid #fff; width: 80%;" />
+            <li><img src="/AdminPannelImages/settings.png" width="20">&nbsp; <a asp-action="Index" asp-controller="Products"><span>PRODUCTS</span></a> </li>
+            <li><img src="/AdminPannelImages/settings.png" width="20">&nbsp;<a asp-action="Index" asp-controller="Categories"><span>CATEGORIES</span></a> </li>
+            <li><img src="/AdminPannelImages/settings.png" width="20">&nbsp;<a asp-action="Index" asp-controller="HomeSliders"><span>HOME SLIDER</span></a> </li>
             @if (User.IsInRole("Admin"))
             {
-                <li><img src="/AdminPannelImages/settings.png" alt="">&nbsp;<a asp-action="Index" asp-controller="Users"><span>EMPLOYEES</span></a> </li>
-                <li><img src="/AdminPannelImages/settings.png" alt="">&nbsp;<a asp-action="Users" asp-controller="Users"><span>USERS</span></a> </li>
+                <li><img src="/AdminPannelImages/settings.png" width="20">&nbsp;<a asp-action="Index" asp-controller="Users"><span>EMPLOYEES</span></a> </li>
+                <li><img src="/AdminPannelImages/settings.png" width="20">&nbsp;<a asp-action="Users" asp-controller="Users"><span>USERS</span></a> </li>
             }
         </ul>
     </div>
+
     <div class="_container">
         <div class="_header">
-            <div class="_nav">
-               @* <div class="_search">
-                    <input type="text" placeholder="Search..">
-                    <button type="submit"><img src="/AdminPannelImages/search.png" alt=""></button>
-                </div>*@
-                <div class="user">
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <h3>Welcome Admin</h3>
-                    }
-                    else
-                    {
-                        <h3>Welcome Employee</h3>
-                    }
-                    <div class="img-case">
-                        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                            <button type="submit">Logout</button>
-                        </form>
-                    </div>
-                </div>
+            <div class="user" style="display:flex; width:100%; justify-content: space-between; align-items: center;">
+                <h3>Welcome @(User.IsInRole("Admin") ? "Admin" : "Employee")</h3>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                    <button type="submit" style="background:#e91e63; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer;">Logout</button>
+                </form>
             </div>
         </div>
-        @RenderBody()
+
+        <div class="main-body-content">
+            @RenderBody()
+        </div>
     </div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery-js/1.4.0/js/lightgallery.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -11,22 +11,54 @@
     </div>
 
     <div class="item itemCheckOut">
+        <form asp-action="ProccedToCheckout" asp-controller="ShoppingCart" method="post" id="checkout-form">
 
-        <form asp-action="ProccedToCheckout" asp-controller="ShoppingCart" method="post">
-
-            <input type="text" asp-for="Name" placeholder="Name" autocomplete="on" required/>
-
+            <input type="text" asp-for="Name" placeholder="Name" autocomplete="on" required />
             <input type="email" asp-for="Email" placeholder="Email" autocomplete="on" required />
-
             <input type="text" asp-for="PhoneNumber" placeholder="Phone Number" autocomplete="on" required />
-
             <input type="text" asp-for="Address" placeholder="Adress" autocomplete="on" required />
 
-            <input type="submit" value="Check Out" class="btn btn-default" />
+            <hr />
+            <p>Totali për të paguar: <strong>@ViewData["grand_total"] €</strong></p>
 
-            <a asp-action="Index" class="btn" >Go back</a>
+            <div id="paypal-button-container" style="margin-top: 20px;"></div>
 
+            <a asp-action="Index" class="btn" style="display: block; text-align: center; margin-top: 10px;">Go back</a>
         </form>
     </div>
-
 </div>
+
+<script src="https://www.paypal.com/sdk/js?client-id=AVhg-ODVljyg9_MgkzSQsBKaDpV6CvyuEBiT8rxZ9CJfFLHDnTZFtTtPKMWDMPVoNK3-uEUSR0WRxhXU&currency=EUR"></script>
+
+<script>
+    paypal.Buttons({
+        onClick: function (data, actions) {
+            var form = document.getElementById('checkout-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return actions.reject();
+            }
+        },
+
+        createOrder: function (data, actions) {
+            return actions.order.create({
+                purchase_units: [{
+                    amount: {
+                        value: '@ViewData["grand_total"]'.replace(',', '.')
+                    }
+                }]
+            });
+        },
+
+        onApprove: function (data, actions) {
+            return actions.order.capture().then(function (details) {
+                alert('Pagesa u krye me sukses nga ' + details.payer.name.given_name);
+                document.getElementById("checkout-form").submit();
+            });
+        },
+
+        onCancel: function (data) {
+            alert("Pagesa u anulua.");
+        }
+    }).render('#paypal-button-container');
+</script>

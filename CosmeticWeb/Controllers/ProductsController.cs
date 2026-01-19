@@ -9,24 +9,14 @@ namespace CosmeticWeb.Controllers
 {
     public class ProductsController : Controller
     {
-        #region Injekto databazen dhe IWebHostEnvironment per foton ne konstruktor
-
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _HostEnvironment;
 
-        public ProductsController
-        (
-            ApplicationDbContext context,
-            IWebHostEnvironment hostEnvironment
-        )
+        public ProductsController(ApplicationDbContext context, IWebHostEnvironment hostEnvironment)
         {
             _context = context;
             _HostEnvironment = hostEnvironment;
         }
-
-        #endregion
-
-        #region Merr te gjithe produkete nga databaza
 
         [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> Index()
@@ -35,10 +25,6 @@ namespace CosmeticWeb.Controllers
             return View(await applicationDbContext.ToListAsync());
         }
 
-        #endregion
-
-        #region Shfaq formen per te krijuar nje produkt te ri 
-
         [Authorize(Roles = "Admin,Employee")]
         public IActionResult Create()
         {
@@ -46,108 +32,108 @@ namespace CosmeticWeb.Controllers
             return View();
         }
 
-        #endregion
-
-        #region Krijo produktin me te dhenat nga forma 
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Employee")]
-        public async Task<IActionResult> Create
-        (
-            [Bind("Id,Name,Price,PreviousPrice,Description,Rating,CreatedAt,ModifiedAt,ImageFile,CategoryId")] Product product
-        )
+        public async Task<IActionResult> Create([Bind("Id,Name,Price,PreviousPrice,Description,Rating,StockQuantity,CreatedAt,ModifiedAt,ImageFile,CategoryId")] Product product)
         {
+            // Kontrollojmë nëse përdoruesi ka ngarkuar një foto
+            if (product.ImageFile != null)
+            {
+                string wwwRootPath = _HostEnvironment.WebRootPath;
+                string fileName = Path.GetFileNameWithoutExtension(product.ImageFile.FileName);
+                string extension = Path.GetExtension(product.ImageFile.FileName);
+                product.Image = fileName + DateTime.Now.ToString("yymmssfff") + extension;
+
+                // Përdorim Path.Combine me presje për siguri
+                string path = Path.Combine(wwwRootPath, "CreatedProductsImages", product.Image);
+
+                using (var fileStream = new FileStream(path, FileMode.Create))
+                {
+                    await product.ImageFile.CopyToAsync(fileStream);
+                }
+            }
+
             if (ModelState.IsValid)
             {
-
-                string wwwRootPath = _HostEnvironment.WebRootPath;
-                string fileName = Path.GetFileNameWithoutExtension(product.ImageFile!.FileName);
-                string extension = Path.GetExtension(product.ImageFile.FileName);
-                product.Image = fileName += DateTime.Now.ToString("yymmssfff") + extension;
-                string path = Path.Combine(wwwRootPath + "/CreatedProductsImages", fileName);
-
-                using (var fileSteam = new FileStream(path, FileMode.Create))
-                    await product.ImageFile.CopyToAsync(fileSteam);
-
                 product.Id = Guid.NewGuid();
-                product.CreatedAt = DateTime.UtcNow;
-                product.ModifiedAt = DateTime.UtcNow;
+                product.CreatedAt = DateTime.Now;
+                product.ModifiedAt = DateTime.Now;
                 _context.Add(product);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", product.CategoryId);
             return View(product);
         }
-
-        #endregion
-
-        #region Shfaq formen per te edituar nje produkt
 
         [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> Edit(Guid? id)
         {
-            if (id == null || _context.Products == null)
-            {
-                return NotFound();
-            }
+            if (id == null || _context.Products == null) return NotFound();
 
             var product = await _context.Products.FindAsync(id);
-            if (product == null)
-            {
-                return NotFound();
-            }
+            if (product == null) return NotFound();
+
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", product.CategoryId);
             return View(product);
         }
 
-        #endregion
-
-        #region Edito produktin me te dhenat nga forma
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Employee")]
-        public async Task<IActionResult> Edit
-        (
-            Guid id,
-            [Bind("Id,Name,Price,PreviousPrice,Description,Rating,CreatedAt,ModifiedAt,ImageFile,CategoryId")] Product product
-        )
+        public async Task<IActionResult> Edit(Guid id, [Bind("Id,Name,Price,PreviousPrice,Description,Rating,StockQuantity,CreatedAt,ModifiedAt,ImageFile,CategoryId")] Product product)
         {
-            if (id != product.Id)
-                return NotFound();
+            if (id != product.Id) return NotFound();
 
             if (ModelState.IsValid)
             {
                 try
                 {
-                    var previousPath = await _context.Products!.FirstOrDefaultAsync(x => x.Id.Equals(id));
+                    
+                    var productInDb = await _context.Products!.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
 
-                    var imagePath = Path.Combine(_HostEnvironment.WebRootPath + "\\CreatedProductsImages", previousPath!.Image!);
+                    if (productInDb == null) return NotFound();
 
-                    if (System.IO.File.Exists(imagePath))
-                        System.IO.File.Delete(imagePath);
+                    if (product.ImageFile != null)
+                    {
+                        
+                        if (!string.IsNullOrEmpty(productInDb.Image))
+                        {
+                            var oldImagePath = Path.Combine(_HostEnvironment.WebRootPath, "CreatedProductsImages", productInDb.Image);
+                            if (System.IO.File.Exists(oldImagePath))
+                            {
+                                System.IO.File.Delete(oldImagePath);
+                            }
+                        }
 
-                    string wwwRootPath = _HostEnvironment.WebRootPath;
-                    string fileName = Path.GetFileNameWithoutExtension(product.ImageFile!.FileName);
-                    string extension = Path.GetExtension(product.ImageFile.FileName);
-                    product.Image = fileName += DateTime.Now.ToString("yymmssfff") + extension;
-                    string path = Path.Combine(wwwRootPath + "/CreatedProductsImages", fileName);
+                        
+                        string wwwRootPath = _HostEnvironment.WebRootPath;
+                        string fileName = Path.GetFileNameWithoutExtension(product.ImageFile.FileName);
+                        string extension = Path.GetExtension(product.ImageFile.FileName);
+                        product.Image = fileName + DateTime.Now.ToString("yymmssfff") + extension;
+                        string path = Path.Combine(wwwRootPath, "CreatedProductsImages", product.Image);
 
-                    using (var fileSteam = new FileStream(path, FileMode.Create))
-                        await product.ImageFile.CopyToAsync(fileSteam);
+                        using (var fileStream = new FileStream(path, FileMode.Create))
+                        {
+                            await product.ImageFile.CopyToAsync(fileStream);
+                        }
+                    }
+                    else
+                    {
+                        
+                        product.Image = productInDb.Image;
+                    }
 
                     product.ModifiedAt = DateTime.Now;
-                    _context.Entry(previousPath).CurrentValues.SetValues(product);
+                    _context.Update(product);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!ProductExists(product.Id))
-                        return NotFound();
-                    else
-                        throw;
+                    if (!ProductExists(product.Id)) return NotFound();
+                    else throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
@@ -155,93 +141,62 @@ namespace CosmeticWeb.Controllers
             return View(product);
         }
 
-        #endregion
-
-        #region Shfaq formen per te fshire nje produkt
-
         [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> Delete(Guid? id)
         {
-            if (id == null || _context.Products == null)
-            {
-                return NotFound();
-            }
+            if (id == null || _context.Products == null) return NotFound();
 
-            var product = await _context.Products
-                .Include(p => p.Category)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (product == null)
-            {
-                return NotFound();
-            }
+            var product = await _context.Products.Include(p => p.Category).FirstOrDefaultAsync(m => m.Id == id);
+            if (product == null) return NotFound();
 
             return View(product);
         }
 
-        #endregion
+        public async Task<IActionResult> LowStockReport()
+        {
+            
+            var lowStockProducts = await _context.Products
+                .FromSqlRaw("EXEC sp_GetLowStockProducts @Threshold = 5")
+                .ToListAsync();
 
-        #region Fshi produkin kur user e konfirmon
+            return View(lowStockProducts);
+        }
 
+        [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Employee")]
-        [HttpPost, ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
-            if (_context.Products == null)
-                return Problem("Entity set 'ApplicationDbContext.Products'  is null.");
-
-            var product = await _context.Products.FindAsync(id);
-
+            var product = await _context.Products!.FindAsync(id);
             if (product != null)
             {
-                var imagePath = Path.Combine(_HostEnvironment.WebRootPath + "\\CreatedProductsImages", product.Image!);
-
-                if (System.IO.File.Exists(imagePath))
-                    System.IO.File.Delete(imagePath);
-
+                if (!string.IsNullOrEmpty(product.Image))
+                {
+                    var imagePath = Path.Combine(_HostEnvironment.WebRootPath, "CreatedProductsImages", product.Image);
+                    if (System.IO.File.Exists(imagePath)) System.IO.File.Delete(imagePath);
+                }
                 _context.Products.Remove(product);
             }
-
             await _context.SaveChangesAsync();
-
             return RedirectToAction(nameof(Index));
         }
 
-        #endregion
-
-        #region Kthen true ose false nqs produkti me at id egziston
-
         private bool ProductExists(Guid id)
         {
-            return _context.Products!.Any(e => e.Id == id);
+            return (_context.Products?.Any(e => e.Id == id)).GetValueOrDefault();
         }
-
-        #endregion
 
         public async Task<IActionResult> AllProducts(string? filterValue = null)
         {
-            if (!String.IsNullOrEmpty(filterValue))
-            {
-                if (filterValue == "Price")
-                {
-                    var productsOrderedByPrice = await _context.Products!.OrderByDescending(e => e.Price).ToListAsync();
+            var query = _context.Products!.AsQueryable();
 
-                    return View(productsOrderedByPrice);
-                }
-                if (filterValue == "Rating")
-                {
-                    var productsOrderedByRating = await _context.Products!.OrderByDescending(e => e.Rating).ToListAsync();
-
-                    return View(productsOrderedByRating);
-                }
-            }
-            else
+            if (!string.IsNullOrEmpty(filterValue))
             {
-                var allProducts = await _context.Products!.ToListAsync();
-                return View(allProducts);
+                if (filterValue == "Price") query = query.OrderByDescending(e => e.Price);
+                else if (filterValue == "Rating") query = query.OrderByDescending(e => e.Rating);
             }
-            return View();
+
+            return View(await query.ToListAsync());
         }
-
     }
 }

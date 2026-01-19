@@ -23,5 +23,36 @@ namespace CosmeticWeb.Data
         public DbSet<Subscribe>? Subscribtions { get; set; }
         public DbSet<Testimonial>? Testimonials { get; set; }
         public DbSet<CosmeticTeamMember>? CosmeticTeamMembers { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            foreach (var property in modelBuilder.Model.GetEntityTypes()
+               .SelectMany(t => t.GetProperties())
+               .Where(p => p.ClrType == typeof(decimal) || p.ClrType == typeof(decimal?)))
+            {
+                property.SetColumnType("decimal(18,2)");
+            }
+
+
+            modelBuilder.Entity<Product>()
+                .HasIndex(p => p.Name)
+                .HasDatabaseName("Index_ProductName");
+
+
+            modelBuilder.Entity<Microsoft.AspNetCore.Identity.IdentityUser>()
+               .HasIndex(u => u.Email)
+               .IsUnique()
+               .HasDatabaseName("Index_UserEmail");
+
+            modelBuilder.Entity<Order>()
+               .HasIndex(o => o.CustomerEmail)
+               .HasDatabaseName("Index_OrderEmail");
+
+            modelBuilder.Entity<Order>()
+                .HasIndex(o => o.Status)
+                .HasDatabaseName("Index_OrderStatus");
+        }
     }
 }

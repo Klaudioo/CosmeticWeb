@@ -1,68 +1,80 @@
 ﻿@model CosmeticWeb.ViewModels.CartViewModel
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Shopping Bag";
 }
 
 <div class="shopping-cart">
-
     <div class="title">
         Shopping Bag
     </div>
-    @if (Model.CartItems!.Count > 0)
+
+    @if (Model.CartItems != null && Model.CartItems.Count > 0)
     {
-        @foreach (var item in Model.CartItems!)
+        @foreach (var item in Model.CartItems)
         {
             <div class="item">
-
                 <div class="buttons">
-                    <a asp-action="Remove" asp-controller="ShoppingCart" asp-route-id="@item.ProductId" class="delete-btn"></a>
-                    <a asp-action="Create" asp-controller="Wishlists" asp-route-productId="@item.ProductId" class="like-btn"></a>
+                    @* Butoni i fshirjes totale të produktit *@
+                    <a asp-action="Remove" asp-controller="ShoppingCart" asp-route-id="@item.ProductId" class="delete-btn">
+                        <i class="fas fa-times"></i>
+                    </a>
+                    <a asp-action="Create" asp-controller="Wishlists" asp-route-productId="@item.ProductId" class="like-btn">
+                        <i class="fas fa-heart"></i>
+                    </a>
                 </div>
 
                 <div class="image">
-                    <img src="/CreatedProductsImages/@item.Image" width="80px" />
+                    <img src="/CreatedProductsImages/@item.Image" width="80px" alt="@item.ProductName" />
                 </div>
 
                 <div class="description">
-                    <span>@item.ProductName</span>
-                    <span>$@item.Price</span>
+                    <span><b>@item.ProductName</b></span>
                     <span>@item.ProductCategory</span>
+                    <span>Çmimi unik: @item.Price.ToString("C2")</span>
                 </div>
 
                 <div class="quantity">
-
-                    <a asp-action="Add" asp-controller="ShoppingCart" asp-route-id="@item.ProductId">
-                        <i class="fas fa-solid fa-plus"></i>
+                    @* Rrit sasinë (Thërret metodën Add me sasi 1) *@
+                    <a asp-action="Add" asp-controller="ShoppingCart" asp-route-id="@item.ProductId" asp-route-quantity="1">
+                        <i class="fas fa-plus-circle"></i>
                     </a>
 
-                    <input type="text" name="name" value="@item.Quantity" readonly>
+                    <input type="text" name="quantity" value="@item.Quantity" readonly>
 
+                    @* Zbret sasinë *@
                     <a asp-action="Decrease" asp-controller="ShoppingCart" asp-route-id="@item.ProductId">
-                        <i class="fas fa-solid fa-minus"></i>
+                        <i class="fas fa-minus-circle"></i>
                     </a>
-
                 </div>
 
-                <div class="total-price">@Model.CartItems.Where(x => x.ProductId == item.ProductId).Sum(x => x.Quantity * x.Price).ToString("C2")</div>
+                @* Llogaritja e saktë e totalit për këtë produkt *@
+                <div class="total-price">
+                    @((item.Quantity * item.Price).ToString("C2"))
+                </div>
             </div>
-
-
         }
 
-        <div class="item grandTotal">
+        <div class="item grandTotal" style="display: flex; justify-content: space-between; align-items: center; padding: 20px;">
+            <div class="cart-actions">
+                <a asp-action="ProccedToCheckout" asp-controller="ShoppingCart" class="btn btn-success" style="background-color: #28a745; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">
+                    Proceed to Checkout
+                </a>
+                <a asp-action="Clear" asp-controller="ShoppingCart" class="btn btn-outline-danger" style="margin-left: 10px; color: #dc3545; text-decoration: none;" onclick="return confirm('A jeni i sigurt që dëshironi të zbrazni shportën?')">
+                    Clear Cart
+                </a>
+            </div>
 
-            <div class="ProccedToCheckout"> <a asp-action="ProccedToCheckout" asp-controller="ShoppingCart">check out</a> </div>
-
-            <div class="ClearCart"> <a asp-action="Clear" asp-controller="ShoppingCart"> Clear cart </a> </div>
-
-            <div class="sum-total-price">@Model.GrandTotal.ToString("C2")</div>
+            <div class="sum-total-price" style="font-size: 1.2rem; font-weight: bold;">
+                Total: @Model.GrandTotal.ToString("C2")
+            </div>
         </div>
     }
     else
     {
-        <div class="item emptyCart">
+        <div class="item emptyCart" style="text-align: center; padding: 50px;">
             <h1 style="color:#dc3545">Your Cart Is Empty</h1>
+            <a href="@Url.Action("Index", "Products")" class="btn btn-primary">Go Shopping</a>
         </div>
     }
 </div>

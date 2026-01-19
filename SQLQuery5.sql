@@ -1,0 +1,1 @@
+ALTER TABLE [Orders] ADD [Status] nvarchar(max) NULL;

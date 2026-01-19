@@ -38,8 +38,10 @@ namespace CosmeticWeb.Models
         #endregion
 
         #region Muaji kur kjo porosi eshte krijuar
-        public DateTime CreatedDate { get; set; } 
+        public DateTime CreatedDate { get; set; }
         #endregion
+
+        public string Status { get; set; } = "Pending";
 
         #region Lidhja me tabelen e OrderItem 1:M
         public IList<OrderItem>? Details { get; set; }

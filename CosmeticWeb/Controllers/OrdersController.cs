@@ -18,10 +18,34 @@ namespace CosmeticWeb.Controllers
             _context = context;
         }
 
-        [Authorize(Roles = "Admin,Employee")]
+        
+
+        [Authorize(Roles = "Admin,Employee,WarehouseManager")] 
         public async Task<IActionResult> Index()
         {
             return View(await _context.Orders!.ToListAsync());
+        }
+
+        [Authorize(Roles = "Admin,WarehouseManager")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkAsShipped(Guid id)
+        {
+            
+            var order = await _context.Orders!.FindAsync(id);
+
+            if (order != null)
+            {
+                
+                order.Status = "Shipped";
+
+                
+                _context.Update(order);
+                await _context.SaveChangesAsync();
+            }
+
+            
+            return RedirectToAction(nameof(Index));
         }
 
         [Authorize(Roles = "Admin,Employee")]

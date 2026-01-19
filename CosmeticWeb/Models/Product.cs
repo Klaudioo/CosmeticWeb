@@ -13,8 +13,15 @@ namespace CosmeticWeb.Models
 
         #region Emri produktit
         [Required(ErrorMessage = "Product name is required")]
-        [StringLength(maximumLength: 15, MinimumLength = 3)]
+        [StringLength(maximumLength: 70, MinimumLength = 3)]
         public string? Name { get; set; }
+        #endregion
+
+        #region Sasia ne magazine (Stoku)
+        [Required(ErrorMessage = "Stock quantity is required")]
+        [Range(0, 99999, ErrorMessage = "Stock cannot be negative")]
+        [Display(Name = "Gjendja ne Stok")]
+        public int StockQuantity { get; set; }
         #endregion
 
         #region Cmimi produktit
@@ -36,15 +43,15 @@ namespace CosmeticWeb.Models
 
         #region Pershkrimi per produktin
         [Required(ErrorMessage = "Product description is required")]
-        [StringLength(maximumLength: 100, MinimumLength = 10)]
+        [DataType(DataType.MultilineText)]
         public string? Description { get; set; }
         #endregion
 
         #region Rating i produktit
-        [Required(ErrorMessage = "Rating is required")]
-        [Display(Name = " Rating ")]
-        [Range(1, 5)]
-        public decimal Rating { get; set; }
+        [Required(ErrorMessage = "Vlerësimi (Rating) është i detyrueshëm")]
+        [Display(Name = "Rating")]
+        [Range(1.0, 5.0, ErrorMessage = "Vlerësimi duhet të jetë midis 1 dhe 5 (p.sh 4.5)")]
+        public double Rating { get; set; }
         #endregion
 
         #region Data kur ky produkt eshte krijuar

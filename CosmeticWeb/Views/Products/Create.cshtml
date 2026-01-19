@@ -5,60 +5,135 @@
     Layout = "~/Views/Shared/_AdminPannel.cshtml";
 }
 
-<div class="row">
-    <div class="col-md-6">
-        <h2>Create a new product</h2>
-        <br />
-        <br />
-        <form asp-action="Create" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" placeholder="Product name ..."/>
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-            <br />
-            <div class="form-group">
-                <label asp-for="Price" class="control-label"></label>
-                <input asp-for="Price" class="form-control" placeholder="Product price ..."/>
+<style>
+    /* 1. SIGURIMI I SCROLL-IT */
+    .main-body-content {
+        overflow-y: auto !important;
+        display: block !important;
+        height: calc(100vh - 70px); /* Lartësia totale minus header-in */
+        padding: 20px;
+    }
+
+    /* 2. DIZAJNI I FORMULARIT - GJERËSI E PLOTË */
+    .create-card {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        width: 100%; /* Merr gjithë gjerësinë e mundshme */
+        margin-bottom: 50px;
+    }
+
+    .form-label {
+        font-weight: bold;
+        display: block;
+        margin-bottom: 5px;
+        color: #333;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box; /* Siguron që padding mos ta shtyjë jashtë */
+    }
+
+    /* Rregullimi i rreshtave që fushat të rrinë krah për krah */
+    .form-row {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 15px;
+        flex-wrap: wrap; /* Për ekranet e vogla */
+    }
+
+    .form-group-half {
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .btn-save {
+        background-color: #e91e63;
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .btn-cancel {
+        background-color: #6c757d;
+        color: white;
+        padding: 12px 25px;
+        text-decoration: none;
+        border-radius: 4px;
+        display: inline-block;
+    }
+</style>
+
+<div class="create-card">
+    <h2>Shto Produkt të Ri</h2>
+    <hr />
+    <br />
+
+    <form asp-action="Create" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label asp-for="Name" class="form-label">Emri i Produktit</label>
+            <input asp-for="Name" class="form-control" placeholder="Shkruaj emrin e produktit..." />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group-half">
+                <label asp-for="Price" class="form-label">Çmimi Final (ALL)</label>
+                <input asp-for="Price" class="form-control" placeholder="0.00" />
                 <span asp-validation-for="Price" class="text-danger"></span>
             </div>
-            <br />
-            <div class="form-group">
-                <label asp-for="PreviousPrice" class="control-label"></label>
-                <input asp-for="PreviousPrice" class="form-control" placeholder="Product previous price ..."/>
-                <span asp-validation-for="PreviousPrice" class="text-danger"></span>
+            <div class="form-group-half">
+                <label asp-for="StockQuantity" class="form-label">Sasia në Stok</label>
+                <input asp-for="StockQuantity" type="number" class="form-control" placeholder="Sa copë janë?" />
+                <span asp-validation-for="StockQuantity" class="text-danger"></span>
             </div>
-            <br />
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" placeholder="Product description ..."/>
-                <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group-half">
+                <label asp-for="PreviousPrice" class="form-label">Çmimi i mëparshëm</label>
+                <input asp-for="PreviousPrice" class="form-control" placeholder="Opsionale..." />
             </div>
-            <br />
-            <div class="form-group">
-                <label asp-for="Rating" class="control-label"></label>
-                <input asp-for="Rating" class="form-control" placeholder="Product rating ..." />
-                <span asp-validation-for="Rating" class="text-danger"></span>
+            <div class="form-group-half">
+                <label asp-for="CategoryId" class="form-label">Kategoria</label>
+                <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.CategoryId">
+                    <option value="">-- Zgjidh Kategorinë --</option>
+                </select>
             </div>
-            <br />
-            <div class="form-group">
-                <label asp-for="ImageFile" class="control-label"></label>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label asp-for="Description" class="form-label">Përshkrimi i Detajuar</label>
+            <textarea asp-for="Description" class="form-control" rows="6" placeholder="Përshkruani produktin këtu..."></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group-half">
+                <label asp-for="Rating" class="form-label">Rating (1-5)</label>
+                <input asp-for="Rating" class="form-control" placeholder="4.5" />
+            </div>
+            <div class="form-group-half">
+                <label asp-for="ImageFile" class="form-label">Foto e Produktit</label>
                 <input asp-for="ImageFile" class="form-control" accept="image/*" />
                 <span asp-validation-for="ImageFile" class="text-danger"></span>
             </div>
-            <br />
-            <div class="form-group">
-                <label asp-for="CategoryId" class="control-label"></label>
-                <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.CategoryId"></select>
-            </div>
-            <br />
-            <br />
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-                <br />
-                <a asp-action="Index" class="btn btn-primary">Back to List</a>
-            </div>
-        </form>
-    </div>
+        </div>
+
+        <br />
+        <div class="form-group">
+            <button type="submit" class="btn-save">Ruaj Produktin</button>
+            <a asp-action="Index" class="btn-cancel">Anulo / Kthehu</a>
+        </div>
+    </form>
 </div>

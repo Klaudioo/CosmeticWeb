@@ -9,48 +9,55 @@
     <table class="fl-table">
         <thead>
             <tr>
-                <th>
-                    @Html.DisplayNameFor(model => model.CustomerName)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.CustomerPhone)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.CustomerEmail)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.CustomerAddress)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.CreatedDate)
-                </th>
-                <th></th>
+                <th>@Html.DisplayNameFor(model => model.CustomerName)</th>
+                <th>@Html.DisplayNameFor(model => model.CustomerPhone)</th>
+                <th>@Html.DisplayNameFor(model => model.CustomerEmail)</th>
+                <th>@Html.DisplayNameFor(model => model.CustomerAddress)</th>
+                <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
+                <th>Statusi</th>
+                <th>Veprimet</th>
             </tr>
         </thead>
         <tbody>
             @foreach (var item in Model)
             {
                 <tr>
+                    <td>@Html.DisplayFor(modelItem => item.CustomerName)</td>
+                    <td>@Html.DisplayFor(modelItem => item.CustomerPhone)</td>
+                    <td>@Html.DisplayFor(modelItem => item.CustomerEmail)</td>
+                    <td>@Html.DisplayFor(modelItem => item.CustomerAddress)</td>
+                    <td>@Html.DisplayFor(modelItem => item.CreatedDate)</td>
                     <td>
-                        @Html.DisplayFor(modelItem => item.CustomerName)
+                        @if (item.Status == "Shipped")
+                        {
+                            <span style="color: green; font-weight: bold;">I Dërguar</span>
+                        }
+                        else if (item.Status == "Paid")
+                        {
+                            <span style="color: blue; font-weight: bold;">I Paguar</span>
+                        }
+                        else
+                        {
+                            <span style="color: orange;">Në Pritje</span>
+                        }
                     </td>
                     <td>
-                        @Html.DisplayFor(modelItem => item.CustomerPhone)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.CustomerEmail)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.CustomerAddress)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.CreatedDate)
-                    </td>
-                    <td>
-                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn">Delete</a>
+                        <div style="display: flex; gap: 5px;">
+                            @if (item.Status == "Paid")
+                            {
+                                <form asp-action="MarkAsShipped" method="post" style="display:inline;">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn" style="background-color: #28a745; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 4px;">
+                                        Mark Shipped
+                                    </button>
+                                </form>
+                            }
+
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn">Delete</a>
+                        </div>
                     </td>
                 </tr>
             }
-        <tbody>
+        </tbody>
     </table>
 </div>
